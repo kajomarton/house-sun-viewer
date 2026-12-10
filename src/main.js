@@ -222,7 +222,6 @@ async function main() {
       const r = await exportModel({
         house: houseGroup, terrace: terraceGroup, plot: plot.group,
         format: document.querySelector('input[name="format"]:checked').value,
-        unit: document.querySelector('input[name="unit"]:checked').value,
         includeTerrace: $('export-terrace').checked,
         includePlot: $('export-plot').checked,
       });

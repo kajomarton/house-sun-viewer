@@ -1,6 +1,6 @@
 // Export the current model as GLB/glTF, e.g. for Blender or 3D printing.
-// A temporary scene is built from the viewer's own meshes; world transforms (and the optional
-// metre -> millimetre scale) are baked into cloned geometry, so the viewer is never modified.
+// A temporary scene is built from the viewer's own meshes; world transforms are baked into cloned
+// geometry, so the viewer is never modified. Units are metres (the glTF convention).
 import * as THREE from 'three';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 
@@ -9,9 +9,7 @@ const isUnder = (o, ancestor) => {
   return false;
 };
 
-export async function exportModel({ house, terrace, plot, format = 'glb', unit = 'm', includeTerrace = true, includePlot = false }) {
-  const scale = unit === 'mm' ? 1000 : 1;
-  const S = new THREE.Matrix4().makeScale(scale, scale, scale);
+export async function exportModel({ house, terrace, plot, format = 'glb', includeTerrace = true, includePlot = false }) {
   const scene = new THREE.Scene();
   const clones = [];
 
@@ -22,7 +20,7 @@ export async function exportModel({ house, terrace, plot, format = 'glb', unit =
     root.traverse((o) => {
       // meshes only: no edge lines, sprites or helpers
       if (!o.isMesh || !keep(o)) return;
-      const geo = o.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(S, o.matrixWorld));
+      const geo = o.geometry.clone().applyMatrix4(o.matrixWorld);
       clones.push(geo);
       const m = new THREE.Mesh(geo, o.material);
       m.name = o.name;
@@ -44,7 +42,7 @@ export async function exportModel({ house, terrace, plot, format = 'glb', unit =
   const blob = binary
     ? new Blob([result], { type: 'model/gltf-binary' })
     : new Blob([JSON.stringify(result)], { type: 'model/gltf+json' });
-  const filename = ['dom-kanas', includeTerrace ? 'terrace' : 'no-terrace', includePlot ? 'plot' : null, unit].filter(Boolean).join('_') + (binary ? '.glb' : '.gltf');
+  const filename = ['dom-kanas', includeTerrace ? 'terrace' : 'no-terrace', includePlot ? 'plot' : null].filter(Boolean).join('_') + (binary ? '.glb' : '.gltf');
 
   const url = URL.createObjectURL(blob);
   const a = Object.assign(document.createElement('a'), { href: url, download: filename });
