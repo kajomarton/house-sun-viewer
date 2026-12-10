@@ -2,9 +2,10 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createMaterials, buildHouse } from './house.js';
 import { buildPlot } from './terrain.js';
-import { sunPosition, dateForMonth, currentMonth, formatLocal, zonedToInstant } from './sun.js';
+import { exportModel } from './export.js';
+import { sunPosition, dateFor, currentMonth, currentMinuteOfDay, formatMinutes, formatLocal, zonedToInstant } from './sun.js';
 
-const MONTHS = ['január', 'február', 'marec', 'apríl', 'máj', 'jún', 'júl', 'august', 'september', 'október', 'november', 'december'];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 const LOOK = {
   off: { exposure: 1.0, hemi: 1.6, ambient: 0.6, fill: 1.1, sky: '#dfe7ee' },
@@ -38,19 +39,19 @@ async function main() {
   container.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 2000);
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 600);
 
   // --- model: house and plot in one root, so they always move together
   const root = new THREE.Group();
   scene.add(root);
   const mats = createMaterials(house.house.materials);
-  const { group: houseGroup, box: houseBox } = buildHouse(house, mats);
+  const { group: houseGroup, terrace: terraceGroup, box: houseBox } = buildHouse(house, mats);
   root.add(houseGroup);
   const plot = buildPlot(terrain, site);
   root.add(plot.group);
 
   // shadow catcher for "house only" mode
-  const catcher = new THREE.Mesh(new THREE.CircleGeometry(40, 64), new THREE.ShadowMaterial({ opacity: 0.35 }));
+  const catcher = new THREE.Mesh(new THREE.CircleGeometry(40, 64), new THREE.ShadowMaterial({ opacity: 0.35, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 }));
   catcher.rotation.x = -Math.PI / 2;
   catcher.position.copy(houseBox.getCenter(new THREE.Vector3())).setY(-0.06);
   catcher.receiveShadow = true;
@@ -72,8 +73,8 @@ async function main() {
   const sun = new THREE.DirectionalLight('#fff4e0', 3.2);
   sun.castShadow = true;
   sun.shadow.mapSize.set(4096, 4096);
-  sun.shadow.bias = -0.0002;
-  sun.shadow.normalBias = 0.04;
+  sun.shadow.bias = -0.0005;
+  sun.shadow.normalBias = 0.03;
   sun.visible = false;
   scene.add(sun, sun.target);
 
@@ -99,7 +100,7 @@ async function main() {
   controls.maxPolarAngle = Math.PI;
   controls.screenSpacePanning = true;
   controls.minDistance = 3;
-  controls.maxDistance = 400;
+  controls.maxDistance = 250; // keeps the sun disc (<= ~150 m from the house) inside the far plane
 
   function resetView() {
     // start framed on the house, seen from the terrace side (plan +y) and slightly from the left
@@ -126,11 +127,21 @@ async function main() {
   });
 
   // --- state + UI
-  const state = { mode: 'house', sunOn: false, month: currentMonth(now(), site.timezone) };
+  // followNow: month and time track the live clock until the user moves a slider
+  const state = { mode: 'house', sunOn: false, followNow: true, month: 1, minutes: 0 };
   const monthInput = $('month');
-  monthInput.value = state.month;
+  const hourInput = $('hour');
+  function syncToNow() {
+    const t = now();
+    state.month = currentMonth(t, site.timezone);
+    state.minutes = currentMinuteOfDay(t, site.timezone);
+    monthInput.value = state.month;
+    hourInput.value = state.minutes;
+  }
+  syncToNow();
 
   function applyMode() {
+    $('export-plot').checked = state.mode === 'plot'; // export defaults follow the viewer
     plot.group.visible = state.mode === 'plot';
     catcher.visible = state.mode === 'house';
     updateSun();
@@ -146,20 +157,22 @@ async function main() {
     $('sun-controls').hidden = !state.sunOn;
     $('month-label').textContent = MONTHS[state.month - 1];
     monthInput.setAttribute('aria-valuetext', MONTHS[state.month - 1]);
+    $('hour-label').textContent = formatMinutes(state.minutes);
+    hourInput.setAttribute('aria-valuetext', formatMinutes(state.minutes));
 
     if (!state.sunOn) {
       scene.background = new THREE.Color(L.sky);
       sun.visible = sunGroup.visible = ray.visible = arrow.visible = false;
       return;
     }
-    const date = dateForMonth(state.month, now(), site.timezone);
+    const date = dateFor(state.month, state.minutes, now(), site.timezone);
     const p = sunPosition(date, site);
     const above = p.altitudeDeg > 0;
     scene.background = new THREE.Color(above ? L.sky : L.sunNight);
-    const fmt = (v) => v.toLocaleString('sk-SK', { maximumFractionDigits: 0 });
+    const fmt = (v) => Math.round(v).toString().replace('-', '\u2212');
     $('sun-info').textContent = above
-      ? `${formatLocal(date, site.timezone)} · výška slnka ${fmt(p.altitudeDeg)}°, azimut ${fmt(p.azimuthDeg)}°`
-      : `${formatLocal(date, site.timezone)} · slnko je pod obzorom (${fmt(p.altitudeDeg)}°)`;
+      ? `${formatLocal(date, site.timezone)} · sun altitude ${fmt(p.altitudeDeg)}°, azimuth ${fmt(p.azimuthDeg)}°`
+      : `${formatLocal(date, site.timezone)} · sun below horizon (${fmt(p.altitudeDeg)}°)`;
 
     sun.visible = sunGroup.visible = ray.visible = arrow.visible = above;
     if (!above) return;
@@ -189,19 +202,44 @@ async function main() {
   }
 
   document.querySelectorAll('input[name="mode"]').forEach((r) => r.addEventListener('change', (e) => { state.mode = e.target.value; applyMode(); }));
-  $('sun-toggle').addEventListener('change', (e) => { state.sunOn = e.target.checked; updateSun(); });
-  monthInput.addEventListener('input', () => { state.month = Number(monthInput.value); updateSun(); });
-  $('month-now').addEventListener('click', () => {
-    state.month = currentMonth(now(), site.timezone);
-    monthInput.value = state.month;
+  $('sun-toggle').addEventListener('change', (e) => {
+    state.sunOn = e.target.checked;
+    if (state.sunOn && state.followNow) syncToNow(); // default: current local time
     updateSun();
+  });
+  monthInput.addEventListener('input', () => { state.month = Number(monthInput.value); state.followNow = false; updateSun(); });
+  hourInput.addEventListener('input', () => { state.minutes = Number(hourInput.value); state.followNow = false; updateSun(); });
+  $('time-now').addEventListener('click', () => { state.followNow = true; syncToNow(); updateSun(); });
+  $('terrace-toggle').addEventListener('change', (e) => {
+    terraceGroup.visible = e.target.checked;
+    $('export-terrace').checked = e.target.checked;
+  });
+  $('export-btn').addEventListener('click', async () => {
+    const btn = $('export-btn');
+    btn.disabled = true;
+    $('export-info').textContent = 'Exporting…';
+    try {
+      const r = await exportModel({
+        house: houseGroup, terrace: terraceGroup, plot: plot.group,
+        format: document.querySelector('input[name="format"]:checked').value,
+        unit: document.querySelector('input[name="unit"]:checked').value,
+        includeTerrace: $('export-terrace').checked,
+        includePlot: $('export-plot').checked,
+      });
+      $('export-info').textContent = `Saved ${r.filename} (${(r.bytes / 1e6).toFixed(1)} MB). Check the mesh in a slicer or Blender before printing.`;
+    } catch (err) {
+      console.error(err);
+      $('export-info').textContent = `Export failed: ${err.message}`;
+    } finally {
+      btn.disabled = false;
+    }
   });
   $('reset-view').addEventListener('click', resetView);
   $('panel-toggle').addEventListener('click', () => {
     const open = document.body.classList.toggle('panel-open');
     $('panel-toggle').setAttribute('aria-expanded', String(open));
   });
-  setInterval(() => state.sunOn && updateSun(), 60_000); // keep "now" current
+  setInterval(() => { if (state.sunOn && state.followNow) { syncToNow(); updateSun(); } }, 60_000); // keep "now" current
 
   applyMode();
 
@@ -242,5 +280,5 @@ function haloTexture() {
 
 main().catch((err) => {
   console.error(err);
-  status.textContent = `Chyba pri načítaní: ${err.message}`;
+  status.textContent = `Could not load the model: ${err.message}`;
 });

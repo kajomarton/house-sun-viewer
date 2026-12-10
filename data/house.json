@@ -510,9 +510,11 @@
             "topZ": 4.45,
             "edges": [
               "SE",
-              "SW"
+              "SW",
+              "NW"
             ],
-            "todo": true
+            "note": "Steel railing H on all three free edges of the wing roof terrace (the NE edge abuts the main box). Confirmed by elevations: SE, SW and NW (the NW run is above the technical room 1.01). Bars/posts simplified.",
+            "todo": false
           },
           "parapetWidthTodo": "Parapet width not dimensioned; assumed = exterior wall thickness (0.5 m).",
           "todo": true

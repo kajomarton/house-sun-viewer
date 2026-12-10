@@ -36,7 +36,8 @@ export function buildPlot(terrain, site) {
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
   geo.setIndex(triangles);
   geo.computeVertexNormals();
-  const surface = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }));
+  // polygonOffset pushes the terrain slightly back in depth, so slabs resting on it always win
+  const surface = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 }));
   surface.castShadow = true;   // slope shadows
   surface.receiveShadow = true;
   surface.name = 'terrain';
@@ -116,17 +117,17 @@ function northArrow(x, y, z, angle) {
   const mesh = new THREE.Mesh(new THREE.ShapeGeometry(s), new THREE.MeshBasicMaterial({ color: '#c0392b', side: THREE.DoubleSide }));
   mesh.rotation.x = -Math.PI / 2;
   g.add(mesh);
-  // label "S" (sever = north)
+  // label "N"
   const cv = document.createElement('canvas');
   cv.width = cv.height = 128;
   const ctx = cv.getContext('2d');
   ctx.fillStyle = '#c0392b';
   ctx.font = 'bold 96px system-ui, sans-serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('S', 64, 70);
+  ctx.fillText('N', 64, 70);
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
-  const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false }));
+  const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex }));
   label.scale.set(2.2, 2.2, 1);
   label.position.set(3.6, 1.0, 0);
   g.add(label);

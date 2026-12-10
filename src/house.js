@@ -26,11 +26,16 @@ export function buildHouse(data, mat) {
   const north = data.site.northAngleDeg;
   const group = new THREE.Group();
   group.name = 'house';
+  // All terrace parts (ground terrace slab, pergola, steel railings) live in one group,
+  // so the viewer and the exporter can toggle them together.
+  const terrace = new THREE.Group();
+  terrace.name = 'terrace';
+  group.add(terrace);
   const edges = []; // pairs of THREE.Vector3
-  const add = (geo, material, { cast = true, receive = true } = {}) => {
+  const add = (geo, material, { cast = true, receive = true, to = group } = {}) => {
     const m = new THREE.Mesh(geo, material);
     m.castShadow = cast; m.receiveShadow = receive;
-    group.add(m);
+    to.add(m);
     return m;
   };
   const line = (a, b) => edges.push(a, b);
@@ -156,16 +161,18 @@ export function buildHouse(data, mat) {
   }
 
   // --- slabs: ground floor, upper floors (seen through the windows)
-  add(extrudePlan(H.footprint, -0.3, 0), mat.plinth);
+  // GAP keeps slab faces a few millimetres off the wall faces, so no two faces are coplanar (z-fighting).
+  const GAP = 0.003;
+  add(extrudePlan(insetPolygon(H.footprint, GAP), -0.3 + 0.005, 0), mat.plinth);
   floors.slice(1).forEach((f) => {
-    for (const v of volumes.filter((vv) => vv.topZ > f.level + 1)) add(extrudePlan(insetPolygon(v.polygon, T), f.level - 0.3, f.level), mat.slab);
+    for (const v of volumes.filter((vv) => vv.topZ > f.level + 1)) add(extrudePlan(insetPolygon(v.polygon, T + GAP), f.level - 0.3, f.level), mat.slab);
   });
 
   // --- roofs
   for (const r of H.roof.parts) {
     if (r.over) {
       const inner = insetPolygon(r.polygon, r.parapetWidth ?? T);
-      add(extrudePlan(inner, r.surfaceZ - 0.75, r.surfaceZ), r.finish?.includes('pavers') ? mat.pavers : mat.gravel);
+      add(extrudePlan(insetPolygon(inner, GAP), r.surfaceZ - 0.75, r.surfaceZ), r.finish?.includes('pavers') ? mat.pavers : mat.gravel);
       // parapet: inner outline at the roof surface and the parapet top
       outline(inner, r.surfaceZ + 0.002);
       outline(inner, r.parapetTopZ + 0.002);
@@ -191,44 +198,44 @@ export function buildHouse(data, mat) {
         // rail runs on the parapet, 0.1 m in from the outer face
         const a = [p[0] - nx * 0.1, p[1] - ny * 0.1], b = [q[0] - nx * 0.1, q[1] - ny * 0.1];
         const z0 = r.parapetTopZ, z1 = r.railing.topZ;
-        for (let k = 1; k <= 4; k++) bar(a, b, z0 + ((z1 - z0) * k) / 4 - 0.03, 0.03);
+        for (let k = 1; k <= 4; k++) bar(a, b, z0 + ((z1 - z0) * k) / 4 - 0.03, 0.03, 0.04, terrace);
         const posts = Math.max(2, Math.round(L / 1.5) + 1);
         for (let k = 0; k < posts; k++) {
           const t = k / (posts - 1);
           const c = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
           const g = new THREE.BoxGeometry(0.05, z1 - z0, 0.05);
           g.translate(c[0], (z0 + z1) / 2, c[1]);
-          add(g, mat.metal);
+          add(g, mat.metal, { to: terrace });
         }
       });
     }
   }
 
-  function bar(a, b, z, h, w = 0.04) {
+  function bar(a, b, z, h, w = 0.04, to = group) {
     const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
     const g = new THREE.BoxGeometry(L, h, w);
     g.rotateY(-Math.atan2(b[1] - a[1], b[0] - a[0]));
     g.translate((a[0] + b[0]) / 2, z + h / 2, (a[1] + b[1]) / 2);
-    add(g, mat.metal);
+    add(g, mat.metal, { to });
   }
 
   // --- terrace, pergola, chimney
   const E = H.elements;
-  if (E.terrace) add(extrudePlan(E.terrace.polygon, E.terrace.topZ - 0.15, E.terrace.topZ + 0.02), mat.terrace);
+  if (E.terrace) add(extrudePlan(insetPolygon(E.terrace.polygon, GAP), E.terrace.topZ - 0.15, E.terrace.topZ + 0.02), mat.terrace, { to: terrace });
   if (E.pergola) {
     const pg = E.pergola, s = pg.posts.size, base = E.terrace?.topZ ?? 0;
     for (const x of pg.posts.x) {
       const g = new THREE.BoxGeometry(s, pg.topZ - base, s);
       g.translate(x, (pg.topZ + base) / 2, pg.posts.y);
-      add(g, mat.metal);
+      add(g, mat.metal, { to: terrace });
     }
     for (const x of pg.beamsAcross.x) {
       const g = new THREE.BoxGeometry(0.08, pg.beamDepth, pg.beamsAcross.to - pg.beamsAcross.from);
       g.translate(x, pg.topZ - pg.beamDepth / 2, (pg.beamsAcross.from + pg.beamsAcross.to) / 2);
-      add(g, mat.metal);
+      add(g, mat.metal, { to: terrace });
     }
     const xs = pg.posts.x;
-    bar([Math.min(...xs) - s / 2, pg.posts.y], [Math.max(...xs) + s / 2, pg.posts.y], pg.topZ - pg.beamDepth, pg.beamDepth, s);
+    bar([Math.min(...xs) - s / 2, pg.posts.y], [Math.max(...xs) + s / 2, pg.posts.y], pg.topZ - pg.beamDepth, pg.beamDepth, s, terrace);
   }
   if (E.chimney) {
     const c = E.chimney;
@@ -274,5 +281,5 @@ export function buildHouse(data, mat) {
   group.add(lines);
 
   const box = new THREE.Box3().setFromObject(group);
-  return { group, box };
+  return { group, terrace, box };
 }

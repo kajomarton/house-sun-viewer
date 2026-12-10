@@ -26,19 +26,29 @@ export function zonedToInstant({ year, month, day, hour, minute, second = 0 }, t
   return new Date(t);
 }
 
-// Same local time of day as `now` (site time zone), in the chosen month (1-12) of the current year.
-export function dateForMonth(month, now, timeZone) {
+// Instant for the chosen month (1-12) and minute of the day (0-1439, site local time),
+// on today's day of the month (clamped) in the current year.
+export function dateFor(month, minuteOfDay, now, timeZone) {
   const p = zonedParts(now, timeZone);
   const daysInMonth = new Date(Date.UTC(p.year, month, 0)).getUTCDate();
-  return zonedToInstant({ year: p.year, month, day: Math.min(p.day, daysInMonth), hour: p.hour, minute: p.minute }, timeZone);
+  return zonedToInstant({
+    year: p.year, month, day: Math.min(p.day, daysInMonth), hour: Math.floor(minuteOfDay / 60), minute: minuteOfDay % 60,
+  }, timeZone);
 }
 
 export function currentMonth(now, timeZone) {
   return zonedParts(now, timeZone).month;
 }
 
+export function currentMinuteOfDay(now, timeZone) {
+  const p = zonedParts(now, timeZone);
+  return p.hour * 60 + p.minute;
+}
+
+export const formatMinutes = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+
 export function formatLocal(date, timeZone) {
-  return new Intl.DateTimeFormat('sk-SK', { timeZone, day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(date);
+  return new Intl.DateTimeFormat('en-GB', { timeZone, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(date);
 }
 
 /**

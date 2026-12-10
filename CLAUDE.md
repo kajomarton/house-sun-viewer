@@ -80,5 +80,5 @@ Web-based 3D visualization of a family house in Veľký Šariš (Kanaš), Slovak
 ## Working rules
 - First a working skeleton with a simplified house, then details
 - Nothing is hardcoded to this specific house outside `data/house.json`
-- Code comments in English, UI text in Slovak
+- Code comments in English, UI text in English
 - Before committing, run a local server and check that the scene renders without console errors

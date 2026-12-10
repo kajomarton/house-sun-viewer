@@ -23,21 +23,26 @@ http://localhost:8000/?now=2026-12-21T12:00
 
 ## What it does
 
-- **Display:** *Len dom* (house only) or *Dom + pozemok* (house + plot). The house and plot are one model and move together.
-- **Camera:** full orbit (including from below) with the left mouse button or one finger, zoom with the wheel or a pinch, pan with the right mouse button, the arrow keys or WASD. *Pôvodný pohľad* returns to the starting view, framed on the house.
-- **Sun:** the *Simulácia slnka* toggle darkens the scene, turns on real-time shadows from the actual sun position (suncalc), and shows the sun disc and a ray towards the house. A month slider (default: current month) changes the date and keeps the current time of day. *Aktuálny mesiac* resets the month.
-- **Plot:** survey-based terrain clipped to the parcel, the parcel boundary (dashed red), the retaining walls behind the house and a north arrow (*S* = sever).
+- **Display:** *House only* or *House + plot*. The house and plot are one model and move together.
+- **Camera:** full orbit (including from below) with the left mouse button or one finger, zoom with the wheel or a pinch, pan with the right mouse button, the arrow keys or WASD. *Original view* returns to the starting view, framed on the house.
+- **Sun:** the *Sun simulation* toggle darkens the scene, turns on real-time shadows from the actual sun position (suncalc), and shows the sun disc and a ray towards the house. A month slider and a time-of-day slider (0:00–24:00, 1-minute steps) start at the current local time and follow the clock until you move one. *Current time* resets both to now.
+- **Plot:** survey-based terrain clipped to the parcel, the parcel boundary (dashed red), the retaining walls behind the house and a north arrow (*N*, true north).
+- **Terrace toggle:** hides the terrace slab, the pergola and the steel railings (one group); the house and terrain stay.
+- **Export 3D model:** GLB or glTF, in meters or millimeters, with or without the terrace and the plot. The export uses the same meshes as the viewer (edge lines, the north arrow and helpers are left out) and downloads e.g. `dom-kanas_no-terrace_mm.glb`. It opens in Blender via *File → Import → glTF 2.0*.
 - **Responsive:** on narrow screens the side panel becomes a bottom sheet.
+
+> **3D printing:** the exported model is **not guaranteed to be a closed, printable (manifold) mesh**. Walls, slabs, frames and railings are separate overlapping solids, the glass panes are thin, and the terrain is a surface with a skirt. Check and repair it in a slicer or in Blender (e.g. *3D-Print Toolbox*, a Boolean union or remesh) before printing.
 
 ## Project layout
 
 ```
-index.html              page, side panel (UI text in Slovak)
+index.html              page, side panel
 src/main.js             scene, lights, controls, UI state
 src/house.js            house model from data/house.json (walls with openings, roofs, terrace, pergola, chimney)
 src/terrain.js          plot from data/terrain.json (terrain mesh, skirt, retaining walls, boundary, north arrow)
 src/sun.js              sun position and time-zone handling (Europe/Bratislava, DST-safe)
 src/geometry.js         plan-geometry helpers
+src/export.js           GLB/glTF export (temporary scene, baked transforms, optional mm scale)
 data/house.json         house geometry extracted from the drawings
 data/terrain.json       generated terrain, plot boundary, spot heights, contours
 tools/survey_to_house.py   survey (DXF + point list) -> data/terrain.json
@@ -76,7 +81,7 @@ The source drawings and the survey are **not** in the repository (`src/assets/` 
 
 ## Next steps
 
-- Time-of-day slider (sunrise to sunset), then a whole-day shadow animation.
+- Whole-day shadow animation (play button over the time-of-day slider).
 - Confirm the grading plan and the retaining-wall details, then regenerate `data/terrain.json`.
 - Optional: show contour lines on the terrain, and context terrain outside the plot.
 - Optional: a detailed model via Blender → glTF.

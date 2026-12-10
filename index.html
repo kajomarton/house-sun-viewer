@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="sk">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Dom Kanaš · slnko a tiene</title>
+  <title>House Kanaš · sun and shadows</title>
   <link rel="stylesheet" href="src/style.css">
   <script type="importmap">
   {
@@ -16,56 +16,80 @@
   </script>
 </head>
 <body>
-  <main id="viewport" aria-label="3D model domu"></main>
+  <main id="viewport" aria-label="3D model of the house"></main>
 
-  <button id="panel-toggle" type="button" aria-controls="panel" aria-expanded="false">Nastavenia</button>
+  <button id="panel-toggle" type="button" aria-controls="panel" aria-expanded="false">Settings</button>
 
-  <aside id="panel" aria-label="Ovládanie">
+  <aside id="panel" aria-label="Controls">
     <header>
-      <h1>Dom Kanaš</h1>
-      <p class="sub">Slnko a tiene počas roka</p>
+      <h1>House Kanaš</h1>
+      <p class="sub">Sun and shadows through the year</p>
     </header>
 
     <section>
-      <h2>Zobrazenie</h2>
-      <div class="segmented" role="radiogroup" aria-label="Zobrazenie">
-        <label><input type="radio" name="mode" value="house" checked><span>Len dom</span></label>
-        <label><input type="radio" name="mode" value="plot"><span>Dom + pozemok</span></label>
+      <h2>View</h2>
+      <div class="segmented" role="radiogroup" aria-label="View">
+        <label><input type="radio" name="mode" value="house" checked><span>House only</span></label>
+        <label><input type="radio" name="mode" value="plot"><span>House + plot</span></label>
       </div>
-      <button id="reset-view" class="link" type="button">Pôvodný pohľad</button>
+      <label class="check"><input id="terrace-toggle" type="checkbox" checked> Terrace <span class="hint">(slab, pergola, railings)</span></label>
+      <button id="reset-view" class="link" type="button">Original view</button>
     </section>
 
     <section>
-      <h2>Slnko</h2>
+      <h2>Sun</h2>
       <label class="switch">
         <input id="sun-toggle" type="checkbox">
         <span class="track" aria-hidden="true"><span class="thumb"></span></span>
-        <span>Simulácia slnka</span>
+        <span>Sun simulation</span>
       </label>
 
       <div id="sun-controls" hidden>
         <label for="month" class="row">
-          <span>Mesiac</span>
+          <span>Month</span>
           <output id="month-label" for="month"></output>
         </label>
         <input id="month" type="range" min="1" max="12" step="1">
-        <div class="ticks" aria-hidden="true"><span>I</span><span>III</span><span>VI</span><span>IX</span><span>XII</span></div>
-        <button id="month-now" class="link" type="button">Aktuálny mesiac</button>
+        <div class="ticks" aria-hidden="true"><span>Jan</span><span>Apr</span><span>Jul</span><span>Oct</span><span>Dec</span></div>
+
+        <label for="hour" class="row spaced">
+          <span>Time of day</span>
+          <output id="hour-label" for="hour"></output>
+        </label>
+        <input id="hour" type="range" min="0" max="1439" step="1">
+        <div class="ticks" aria-hidden="true"><span>0:00</span><span>6:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+        <button id="time-now" class="link" type="button">Current time</button>
         <p id="sun-info" class="info" aria-live="polite"></p>
       </div>
     </section>
 
+    <section>
+      <h2>Export 3D model</h2>
+      <div class="segmented" role="radiogroup" aria-label="Format">
+        <label><input type="radio" name="format" value="glb" checked><span>GLB</span></label>
+        <label><input type="radio" name="format" value="gltf"><span>glTF</span></label>
+      </div>
+      <div class="segmented spaced" role="radiogroup" aria-label="Scale">
+        <label><input type="radio" name="unit" value="m" checked><span>Meters</span></label>
+        <label><input type="radio" name="unit" value="mm"><span>Millimeters</span></label>
+      </div>
+      <label class="check"><input id="export-terrace" type="checkbox" checked> Include terrace</label>
+      <label class="check"><input id="export-plot" type="checkbox"> Include plot</label>
+      <button id="export-btn" class="button" type="button">Download</button>
+      <p id="export-info" class="info" aria-live="polite"></p>
+    </section>
+
     <section class="help">
-      <h2>Ovládanie</h2>
+      <h2>Controls</h2>
       <ul>
-        <li>Otáčanie: ľavé tlačidlo myši / jeden prst</li>
-        <li>Priblíženie: koliesko / dva prsty</li>
-        <li>Posun: pravé tlačidlo, šípky alebo WASD</li>
+        <li>Rotate: left mouse button / one finger</li>
+        <li>Zoom: mouse wheel / pinch</li>
+        <li>Pan: right mouse button, arrow keys or WASD</li>
       </ul>
     </section>
   </aside>
 
-  <p id="status" role="status">Načítavam model…</p>
+  <p id="status" role="status">Loading model…</p>
 
   <script type="module" src="src/main.js"></script>
 </body>
