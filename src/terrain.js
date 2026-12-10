@@ -67,7 +67,8 @@ export function buildPlot(terrain, site) {
   // --- retaining walls (prisms along the centreline, sloping top)
   const concrete = new THREE.MeshStandardMaterial({ color: '#a19e98', roughness: 0.95, side: THREE.DoubleSide });
   for (const w of terrain.retainingWalls) {
-    const C = w.centerline, h = w.thickness / 2, tris = [];
+    // 5 mm narrower on each side so the outer face is not coplanar with the plot skirt (z-fighting)
+    const C = w.centerline, h = w.thickness / 2 - 0.005, tris = [];
     const normals = C.map((p, i) => {
       const a = C[Math.max(0, i - 1)], b = C[Math.min(C.length - 1, i + 1)];
       const L = Math.hypot(b[0] - a[0], b[1] - a[1]);

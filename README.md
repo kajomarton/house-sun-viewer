@@ -1,8 +1,19 @@
 # House Kanaš: 3D viewer with sun simulation
 
-A browser-based 3D model of a family house on a sloping plot in eastern Slovakia. You can see how sunlight and shadows fall on the house and the plot at any time of year.
+A browser-based 3D model of a family house on a sloping plot in eastern Slovakia. Pick a month and a time of day to see where the sun is and where the shadows fall on the house, the terrace and the plot.
 
-The model is generated in three.js from two data files that were extracted from the building permit drawings and the geodetic survey. Nothing about the house is hard-coded in the scene code.
+![House and plot on a June evening: low sun from the west-northwest, shadows of the house and pergola running down the slope](docs/screenshots/plot-summer-evening.png)
+
+| Summer noon: pergola shadow on the terrace | Back of the house with the roof-terrace railing | Mobile layout |
+|---|---|---|
+| ![Terrace side at noon on 21 June, sun 64° above the horizon](docs/screenshots/terrace-summer-noon.png) | ![North-west side of the house without sun simulation](docs/screenshots/back-view.png) | ![Phone layout: the house in March afternoon sun, settings collapsed behind a button](docs/screenshots/mobile.png) |
+
+**How it's built**
+
+- **Data, not hand modelling.** The house geometry (walls, windows, doors, flat roofs, terrace, pergola) was extracted from the building permit drawings into [`data/house.json`](data/house.json). The plot and terrain come from the geodetic survey via [`tools/survey_to_house.py`](tools/survey_to_house.py). The scene code only reads these two files.
+- **Real orientation and sun.** The north angle comes from the survey, corrected for the national grid's 2.7° rotation from true north. Sun positions come from suncalc, cross-checked against the NOAA algorithm to within 0.1°.
+- **No build step.** Plain ES modules with three.js; GLB/glTF export for Blender or 3D printing.
+- **Privacy by design.** The source drawings and survey stay out of the repository. The data files hold only house-relative coordinates.
 
 ## Run it
 

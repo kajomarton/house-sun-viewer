@@ -104,13 +104,16 @@ async function main() {
 
   function resetView() {
     // start framed on the house, seen from the terrace side (plan +y) and slightly from the left
-    const size = houseBox.getSize(new THREE.Vector3()).length();
+    // fit the house's bounding sphere into the narrower of the vertical/horizontal field of view
+    const radius = houseBox.getSize(new THREE.Vector3()).length() / 2;
+    const vfov = THREE.MathUtils.degToRad(camera.fov);
+    const hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
+    const dist = Math.max(radius * 2.5, (radius / Math.sin(Math.min(vfov, hfov) / 2)) * 0.95);
     const dir = new THREE.Vector3(-0.35, 0.45, 1).normalize();
     controls.target.copy(houseCenter);
-    camera.position.copy(houseCenter).addScaledVector(dir, size * 1.25);
+    camera.position.copy(houseCenter).addScaledVector(dir, dist);
     controls.update();
   }
-  resetView();
 
   // keyboard pan: arrows / WASD (ignored while a form control has focus)
   const keys = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, 1], KeyW: [0, 1], ArrowDown: [0, -1], KeyS: [0, -1] };
@@ -251,6 +254,7 @@ async function main() {
   }
   new ResizeObserver(resize).observe(container);
   resize();
+  resetView(); // after the first resize, so the framing uses the real aspect ratio
 
   renderer.setAnimationLoop(() => {
     controls.update();
