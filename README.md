@@ -1,0 +1,90 @@
+# House Kanaš: 3D viewer with sun simulation
+
+A browser-based 3D model of a family house on a sloping plot in eastern Slovakia. You can see how sunlight and shadows fall on the house and the plot at any time of year.
+
+The model is generated in three.js from two data files that were extracted from the building permit drawings and the geodetic survey. Nothing about the house is hard-coded in the scene code.
+
+## Run it
+
+No build step is needed. Serve the repository root with any static server:
+
+```sh
+python3 -m http.server
+# open http://localhost:8000/
+```
+
+three.js and suncalc load from a CDN (jsDelivr), so you need an internet connection.
+
+To pin the clock, for example to compare shadows on fixed dates, add `?now=YYYY-MM-DDTHH:MM` (the site's local time):
+
+```
+http://localhost:8000/?now=2026-12-21T12:00
+```
+
+## What it does
+
+- **Display:** *Len dom* (house only) or *Dom + pozemok* (house + plot). The house and plot are one model and move together.
+- **Camera:** full orbit (including from below) with the left mouse button or one finger, zoom with the wheel or a pinch, pan with the right mouse button, the arrow keys or WASD. *Pôvodný pohľad* returns to the starting view, framed on the house.
+- **Sun:** the *Simulácia slnka* toggle darkens the scene, turns on real-time shadows from the actual sun position (suncalc), and shows the sun disc and a ray towards the house. A month slider (default: current month) changes the date and keeps the current time of day. *Aktuálny mesiac* resets the month.
+- **Plot:** survey-based terrain clipped to the parcel, the parcel boundary (dashed red), the retaining walls behind the house and a north arrow (*S* = sever).
+- **Responsive:** on narrow screens the side panel becomes a bottom sheet.
+
+## Project layout
+
+```
+index.html              page, side panel (UI text in Slovak)
+src/main.js             scene, lights, controls, UI state
+src/house.js            house model from data/house.json (walls with openings, roofs, terrace, pergola, chimney)
+src/terrain.js          plot from data/terrain.json (terrain mesh, skirt, retaining walls, boundary, north arrow)
+src/sun.js              sun position and time-zone handling (Europe/Bratislava, DST-safe)
+src/geometry.js         plan-geometry helpers
+data/house.json         house geometry extracted from the drawings
+data/terrain.json       generated terrain, plot boundary, spot heights, contours
+tools/survey_to_house.py   survey (DXF + point list) -> data/terrain.json
+tools/krovak.py            inverse Křovák projection (meridian convergence only)
+```
+
+The source drawings and the survey are **not** in the repository (`src/assets/` is gitignored). They contain personal data.
+
+## Coordinates and data
+
+- **House frame:** metres. The origin is the outer west corner of the ground floor. +x runs along the 19.0 m façade (towards NE), +y runs across the house towards the terrace (towards SE), and z is relative to the ground-floor level ±0.000 = 279.0 m a.s.l. In three.js, plan (x, y, z) maps to (X, Z, Y).
+- **Orientation:** `site.northAngleDeg` = 47.65° is the true azimuth of the plan +x axis. It is derived from the survey: a grid azimuth of 50.34° plus a meridian convergence of −2.69° for S-JTSK at this location.
+- **Privacy:** both data files contain only house-relative coordinates. Latitude and longitude are rounded to 0.01°, which has a negligible effect on the sun position. No absolute national-grid coordinates are stored anywhere in the repository.
+
+## How the data was checked
+
+- **Plot area:** 999.52 m² computed from the survey boundary, against 999.51 m² stated on the site plan.
+- **Height reference:** the survey heights at five house and terrace corners match the site plan's original-terrain labels within 0.06 m. This confirms ±0.000 = 279.0 m a.s.l. against the survey.
+- **Terrain:** natural ground on the plot runs from 275.92 to 281.24 m a.s.l. The slope around the house is about 13%, falling towards about 141° (SE). Every part of the plot is within 6 m of a survey point.
+- **Sun:** suncalc agrees with an independent NOAA implementation within 0.1° at both solstices. For example, on 21 December at 12:00 local time the sun is 17.3° above the horizon at an azimuth of 186°. On 21 June at 12:00 it is 63.4° above the horizon at an azimuth of 161°. Changing the month keeps the local time of day across DST.
+
+## Known TODOs (assumptions to verify)
+
+- **Grading plan not confirmed.** There is no grading plan in the documentation. The finished ground around the house and terrace is assumed level at −0.05 and is blended back to the natural slope over 3 m below the terrace. The driveway and parking along the SW edge use natural terrain.
+- **Cut into the slope.** The ground floor sits about **0.7 m** below the average original ground under the footprint (279.74 m against 279.0 m a.s.l.). The extent and shape of this cut (the levelled platform up to the retaining walls) are assumed from the site plan.
+- **Retaining walls:** assumed to stand on the plot boundary, 0.3 m thick. Their tops (+1.95 at the back, falling to +0.55 at the side ends over 9.5 m and 7.75 m) come from the site plan. The thickness and exact position are not dimensioned.
+- **Registration:** the house is placed on the survey using plot corners traced on the site plan. The residuals are 0.4–0.7 m.
+- **Parapet width** on both flat roofs is not dimensioned; it is assumed equal to the 0.5 m exterior wall.
+- **Roof surface levels** are read from the sections (+6.75 main roof, +3.35 wing roof terrace).
+- **Upper-floor 1.8 m opening** towards the wing roof terrace: modelled as a window with a 0.5 m sill (label "1900 (500)"). It may be a door.
+- **Door heights:** the entrance, storage and rear doors use 2.2 m from the door labels. The elevations suggest about 2.25 m.
+- **Pergola** post positions are scaled from the plan, not dimensioned.
+- **Chimney** size and position are approximate.
+- **Wing roof railing:** assumed on the SE and SW edges.
+- **Contour heights** in `terrain.json` are derived from the survey points; the DXF has no contour labels.
+
+## Next steps
+
+- Time-of-day slider (sunrise to sunset), then a whole-day shadow animation.
+- Confirm the grading plan and the retaining-wall details, then regenerate `data/terrain.json`.
+- Optional: show contour lines on the terrain, and context terrain outside the plot.
+- Optional: a detailed model via Blender → glTF.
+
+## Regenerating the terrain (needs the private survey files)
+
+```sh
+python3 -I tools/survey_to_house.py <survey.dxf> <survey_points.txt> --report --write data/terrain.json
+```
+
+`--report` prints the registration, the elevation check and the statistics to the console only.

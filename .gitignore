@@ -1,0 +1,9 @@
+# Source documentation: contains owner names, address, parcel numbers and contact details.
+# Never commit it; the repo is public.
+src/assets/final/
+# Loose copies of the same drawings (same title blocks, same personal data)
+src/assets/*.pdf
+
+# OS / editor
+.DS_Store
+Thumbs.db

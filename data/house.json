@@ -1,0 +1,662 @@
+{
+  "_meta": {
+    "units": "metres",
+    "coordinates": "Plan coordinates [x, y] in metres. Origin = outer face of the rear-left corner of the ground floor (west corner of the house). +x runs along the 19.0 m long side (towards NE), +y runs across the house towards the terrace (towards SE). Heights z are relative to the ground floor finished level +-0.000.",
+    "openings": "Each opening is on a wall segment: 'offset' = distance along the segment from its 'start' point to the near edge of the opening; 'sill' and 'height' are relative to that floor's level.",
+    "sources": "Architectural drawings 01-07 (foundations, ground floor, first floor, roof, sections A-A and B-B, elevations) and the site plan, 01/2026. Source PDFs are not in the repo.",
+    "todoConvention": "Values with \"todo\": true are estimated or need verification."
+  },
+  "site": {
+    "lat": 49.05,
+    "lon": 21.22,
+    "timezone": "Europe/Bratislava",
+    "groundFloorElevationM": 279.0,
+    "northAngleDeg": 47.65,
+    "northAngleNote": "Azimuth (clockwise from TRUE north) of the plan +x axis. From the geodetic survey: grid (S-JTSK) azimuth 50.34 deg + meridian convergence -2.69 deg (grid north points 2.69 deg west of true north here). Plan +y (terrace side) faces ~137.7 deg (SE).",
+    "plot": {
+      "source": "data/terrain.json (plot.polygon, from the survey)",
+      "areaM2": 999.52,
+      "areaStatedM2": 999.51
+    },
+    "terrain": {
+      "source": "data/terrain.json",
+      "note": "Survey-based TIN with the house platform at -0.05 and retaining walls behind the house; see terrain.json _meta.todo."
+    },
+    "latLonNote": "Rounded to 0.01 deg on purpose (public repo); sun position error from rounding is negligible."
+  },
+  "house": {
+    "overall": {
+      "length": 19.0,
+      "depth": 7.1
+    },
+    "footprint": [
+      [
+        0,
+        0
+      ],
+      [
+        19.0,
+        0
+      ],
+      [
+        19.0,
+        7.1
+      ],
+      [
+        4.9,
+        7.1
+      ],
+      [
+        4.9,
+        6.2
+      ],
+      [
+        0,
+        6.2
+      ]
+    ],
+    "volumes": [
+      {
+        "id": "main",
+        "description": "Two-storey box with flat roof",
+        "polygon": [
+          [
+            4.9,
+            0
+          ],
+          [
+            19.0,
+            0
+          ],
+          [
+            19.0,
+            7.1
+          ],
+          [
+            4.9,
+            7.1
+          ]
+        ],
+        "baseZ": 0,
+        "topZ": 7.15
+      },
+      {
+        "id": "wing",
+        "description": "Single-storey wing (storage + entrance), recessed 0.9 m behind the main SE facade, flat roof terrace on top",
+        "polygon": [
+          [
+            0,
+            0
+          ],
+          [
+            4.9,
+            0
+          ],
+          [
+            4.9,
+            6.2
+          ],
+          [
+            0,
+            6.2
+          ]
+        ],
+        "baseZ": 0,
+        "topZ": 3.7
+      }
+    ],
+    "walls": {
+      "exteriorTotal": 0.5,
+      "exteriorMasonry": 0.3,
+      "exteriorInsulation": 0.2,
+      "partitionsLoadBearing": [
+        0.2,
+        0.25
+      ],
+      "partitions": [
+        0.1,
+        0.15
+      ],
+      "note": "Exterior wall M1 = 300 mm ceramic brick + 200 mm EPS + render, 500 mm in total. Wall segments below are outer faces."
+    },
+    "levels": {
+      "groundFloor": 0.0,
+      "groundFloorCeiling": 2.6,
+      "firstFloor": 3.15,
+      "firstFloorCeiling": 6.0,
+      "mainRoofSlabTop": 6.25,
+      "mainRoofSurface": 6.75,
+      "mainParapetTop": 7.15,
+      "wingRoofSurface": 3.35,
+      "wingParapetTop": 3.7,
+      "chimneyTop": 8.15
+    },
+    "floors": [
+      {
+        "id": "1NP",
+        "name": "Ground floor",
+        "level": 0.0,
+        "clearHeight": 2.6,
+        "interiorAreaM2": 100.59,
+        "walls": [
+          {
+            "id": "1NP-NW",
+            "facing": "NW",
+            "start": [
+              0,
+              0
+            ],
+            "end": [
+              19.0,
+              0
+            ],
+            "openings": [
+              {
+                "id": "D-rear-entry",
+                "type": "door",
+                "offset": 3.85,
+                "width": 0.9,
+                "sill": 0,
+                "height": 2.2,
+                "note": "Back door to the entrance hall Height 2.2 from door label; elevation suggests ~2.25.",
+                "glazed": false,
+                "todo": true
+              },
+              {
+                "id": "W-wc",
+                "type": "window",
+                "offset": 5.8,
+                "width": 0.75,
+                "sill": 1.65,
+                "height": 0.75
+              },
+              {
+                "id": "W-pantry",
+                "type": "window",
+                "offset": 7.35,
+                "width": 0.75,
+                "sill": 1.65,
+                "height": 0.75
+              },
+              {
+                "id": "D-rear-living",
+                "type": "door",
+                "offset": 13.8,
+                "width": 1.5,
+                "sill": 0,
+                "height": 2.4,
+                "note": "1.0 m door + 0.5 m side light"
+              },
+              {
+                "id": "W-bath",
+                "type": "window",
+                "offset": 16.65,
+                "width": 0.8,
+                "sill": 1.65,
+                "height": 0.75
+              }
+            ]
+          },
+          {
+            "id": "1NP-NE",
+            "facing": "NE",
+            "start": [
+              19.0,
+              0
+            ],
+            "end": [
+              19.0,
+              7.1
+            ],
+            "openings": []
+          },
+          {
+            "id": "1NP-SE-main",
+            "facing": "SE",
+            "start": [
+              4.9,
+              7.1
+            ],
+            "end": [
+              19.0,
+              7.1
+            ],
+            "openings": [
+              {
+                "id": "W-kitchen",
+                "type": "window",
+                "offset": 1.25,
+                "width": 2.0,
+                "sill": 0.95,
+                "height": 1.45
+              },
+              {
+                "id": "D-living-slide",
+                "type": "door",
+                "offset": 4.5,
+                "width": 5.1,
+                "sill": 0,
+                "height": 2.4,
+                "note": "Sliding glazed wall to terrace (3.3 + 1.8)"
+              },
+              {
+                "id": "D-bedroom",
+                "type": "door",
+                "offset": 10.6,
+                "width": 2.0,
+                "sill": 0,
+                "height": 2.4,
+                "note": "0.9 m door + 1.1 m fixed glazing"
+              }
+            ]
+          },
+          {
+            "id": "1NP-recess-return",
+            "facing": "SW",
+            "start": [
+              4.9,
+              6.2
+            ],
+            "end": [
+              4.9,
+              7.1
+            ],
+            "openings": []
+          },
+          {
+            "id": "1NP-SE-wing",
+            "facing": "SE",
+            "start": [
+              0,
+              6.2
+            ],
+            "end": [
+              4.9,
+              6.2
+            ],
+            "openings": [
+              {
+                "id": "D-storage",
+                "type": "door",
+                "offset": 1.2,
+                "width": 1.0,
+                "sill": 0,
+                "height": 2.2,
+                "note": "Leaf 0.9 m; opening from dimension chain Height 2.2 from door label; elevation suggests ~2.25.",
+                "glazed": false,
+                "todo": true
+              },
+              {
+                "id": "D-entrance",
+                "type": "door",
+                "offset": 3.85,
+                "width": 1.0,
+                "sill": 0,
+                "height": 2.2,
+                "note": "Main entrance under the canopy Height 2.2 from door label; elevation suggests ~2.25.",
+                "glazed": false,
+                "todo": true
+              }
+            ]
+          },
+          {
+            "id": "1NP-SW",
+            "facing": "SW",
+            "start": [
+              0,
+              0
+            ],
+            "end": [
+              0,
+              6.2
+            ],
+            "openings": [
+              {
+                "id": "W-storage",
+                "type": "window",
+                "offset": 2.1,
+                "width": 2.0,
+                "sill": 1.65,
+                "height": 0.75
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "2NP",
+        "name": "First floor",
+        "level": 3.15,
+        "clearHeight": 2.85,
+        "interiorAreaM2": 75.4,
+        "walls": [
+          {
+            "id": "2NP-NW",
+            "facing": "NW",
+            "start": [
+              4.9,
+              0
+            ],
+            "end": [
+              19.0,
+              0
+            ],
+            "openings": [
+              {
+                "id": "W-stair-french",
+                "type": "door",
+                "offset": 8.9,
+                "width": 0.9,
+                "sill": 0,
+                "height": 2.4,
+                "note": "French window with Juliet railing"
+              },
+              {
+                "id": "W-bath-2",
+                "type": "window",
+                "offset": 11.05,
+                "width": 1.5,
+                "sill": 1.45,
+                "height": 0.75
+              }
+            ]
+          },
+          {
+            "id": "2NP-NE",
+            "facing": "NE",
+            "start": [
+              19.0,
+              0
+            ],
+            "end": [
+              19.0,
+              7.1
+            ],
+            "openings": []
+          },
+          {
+            "id": "2NP-SE",
+            "facing": "SE",
+            "start": [
+              4.9,
+              7.1
+            ],
+            "end": [
+              19.0,
+              7.1
+            ],
+            "openings": [
+              {
+                "id": "W-room-208",
+                "type": "window",
+                "offset": 1.5,
+                "width": 2.0,
+                "sill": 0.9,
+                "height": 1.5
+              },
+              {
+                "id": "W-room-206",
+                "type": "window",
+                "offset": 4.5,
+                "width": 2.0,
+                "sill": 0.9,
+                "height": 1.5
+              },
+              {
+                "id": "W-study-205",
+                "type": "window",
+                "offset": 7.68,
+                "width": 2.0,
+                "sill": 0.9,
+                "height": 1.5
+              },
+              {
+                "id": "W-room-204",
+                "type": "window",
+                "offset": 10.6,
+                "width": 2.0,
+                "sill": 0.9,
+                "height": 1.5
+              }
+            ]
+          },
+          {
+            "id": "2NP-SW",
+            "facing": "SW",
+            "start": [
+              4.9,
+              0
+            ],
+            "end": [
+              4.9,
+              7.1
+            ],
+            "openings": [
+              {
+                "id": "W-room-208-sw",
+                "type": "window",
+                "offset": 3.15,
+                "width": 1.8,
+                "sill": 0.5,
+                "height": 1.9,
+                "note": "Faces the wing roof terrace. Label 1900 (500): kept as a window with 0.5 m sill; may be a door to the roof terrace (owner to check).",
+                "todo": true
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "roof": {
+      "type": "flat",
+      "parts": [
+        {
+          "id": "main-S1",
+          "over": "main",
+          "polygon": [
+            [
+              4.9,
+              0
+            ],
+            [
+              19.0,
+              0
+            ],
+            [
+              19.0,
+              7.1
+            ],
+            [
+              4.9,
+              7.1
+            ]
+          ],
+          "surfaceZ": 6.75,
+          "parapetTopZ": 7.15,
+          "parapetWidth": 0.5,
+          "finish": "membrane + river gravel",
+          "slopePct": 2,
+          "todo": true,
+          "todoNote": "Surface level read from section A-A (+6.750); parapet width assumed = wall thickness",
+          "parapetWidthTodo": "Parapet width not dimensioned; assumed = exterior wall thickness (0.5 m)."
+        },
+        {
+          "id": "wing-S2",
+          "over": "wing",
+          "polygon": [
+            [
+              0,
+              0
+            ],
+            [
+              4.9,
+              0
+            ],
+            [
+              4.9,
+              6.2
+            ],
+            [
+              0,
+              6.2
+            ]
+          ],
+          "surfaceZ": 3.35,
+          "parapetTopZ": 3.7,
+          "parapetWidth": 0.5,
+          "finish": "concrete pavers on pedestals (roof terrace)",
+          "slopePct": 2,
+          "railing": {
+            "topZ": 4.45,
+            "edges": [
+              "SE",
+              "SW"
+            ],
+            "todo": true
+          },
+          "parapetWidthTodo": "Parapet width not dimensioned; assumed = exterior wall thickness (0.5 m).",
+          "todo": true
+        },
+        {
+          "id": "canopy-S3",
+          "description": "Entrance canopy: RC cantilever, insulated, clad in standing-seam metal",
+          "polygon": [
+            [
+              0,
+              6.2
+            ],
+            [
+              4.9,
+              6.2
+            ],
+            [
+              4.9,
+              7.1
+            ],
+            [
+              0,
+              7.1
+            ]
+          ],
+          "bottomZ": 2.75,
+          "topZ": 3.0,
+          "finish": "standing-seam metal, RAL 7016"
+        }
+      ]
+    },
+    "elements": {
+      "terrace": {
+        "polygon": [
+          [
+            4.9,
+            7.1
+          ],
+          [
+            19.0,
+            7.1
+          ],
+          [
+            19.0,
+            11.1
+          ],
+          [
+            4.9,
+            11.1
+          ]
+        ],
+        "topZ": -0.05,
+        "areaM2": 56.4,
+        "finish": "large-format concrete pavers 600x1200",
+        "todo": true
+      },
+      "pergola": {
+        "material": "steel, RAL 7016",
+        "topZ": 2.75,
+        "beamDepth": 0.25,
+        "posts": {
+          "size": 0.12,
+          "y": 10.78,
+          "x": [
+            5.16,
+            7.87,
+            10.6,
+            13.3,
+            16.0,
+            18.73
+          ]
+        },
+        "beamsAcross": {
+          "from": 7.1,
+          "to": 10.85,
+          "x": [
+            5.16,
+            7.87,
+            10.6,
+            13.3,
+            16.0,
+            18.73
+          ]
+        },
+        "note": "Open beams, no cover. Post positions scaled from the ground floor plan.",
+        "todo": true
+      },
+      "chimney": {
+        "center": [
+          15.1,
+          6.45
+        ],
+        "size": [
+          0.5,
+          0.5
+        ],
+        "topZ": 8.15,
+        "finish": "render, anthracite",
+        "todo": true
+      },
+      "paving": {
+        "description": "Paved parking / driveway area in front of the wing",
+        "polygon": [
+          [
+            0,
+            7.1
+          ],
+          [
+            4.9,
+            7.1
+          ],
+          [
+            4.9,
+            11.1
+          ],
+          [
+            0,
+            11.1
+          ]
+        ],
+        "todo": true
+      }
+    },
+    "materials": {
+      "facadeMain": {
+        "color": "#f2f2f0",
+        "desc": "white silicone render"
+      },
+      "facadeAccent": {
+        "color": "#383e42",
+        "desc": "anthracite silicone render (RAL 7016 tone)"
+      },
+      "frames": {
+        "color": "#383e42",
+        "desc": "aluminium windows/doors, RAL 7016"
+      },
+      "metalwork": {
+        "color": "#383e42",
+        "desc": "parapet flashing, canopy, pergola, railings, RAL 7016"
+      },
+      "glass": {
+        "color": "#8fa7b3",
+        "desc": "glazing"
+      }
+    }
+  }
+}
